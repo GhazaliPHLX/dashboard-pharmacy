@@ -8,6 +8,13 @@ import SearchFilter from "../components/search/SearchFilter";
 import MedicineTable from "../components/table/MedicineTable";
 import type { Medicine, Stats, LowStockAlert } from "../types/medicine.type";
 
+// Menambahkan tipe untuk objek kategori (opsional tapi best practice)
+type Category = {
+  id: string;
+  name: string;
+  // tambahkan properti lain jika ada, cth: createdAt, updatedAt
+};
+
 export default function Dashboard() {
   const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [stats, setStats] = useState<Stats>({
@@ -25,6 +32,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchAllData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchAllData = async () => {
@@ -43,28 +51,26 @@ export default function Dashboard() {
     }
   };
 
+  // Fungsi ini sudah benar
   const fetchMedicines = async () => {
     try {
       const response = await axios.get("/medicines");
       console.log("Medicines response:", response.data);
-
       const data = response.data;
-      // --- PERBAIKAN DI SINI ---
       setMedicines(data.data || []);
     } catch (error) {
       console.error("Error fetching medicines:", error);
     }
   };
 
+  // Fungsi ini sudah benar
   const fetchStats = async () => {
     try {
       const response = await axios.get("/statistics");
       console.log("Stats response:", response.data);
-
       const data = response.data;
-      // --- PERBAIKAN DI SINI ---
       setStats(
-        data.data || { // Mengakses .data yang berisi objek stats
+        data.data || {
           totalMedicines: 0,
           totalStock: 0,
           lowStock: 0,
@@ -77,28 +83,35 @@ export default function Dashboard() {
     }
   };
 
+  // Fungsi ini sudah benar
   const fetchLowStockAlerts = async () => {
     try {
       const response = await axios.get("/medicines/low-stock");
       console.log("Low stock alerts response:", response.data);
-
       const data = response.data;
-      // --- PERBAIKAN DI SINI ---
-      setLowStockAlerts(data.data || []); // Mengakses .data yang berisi array alerts
+      setLowStockAlerts(data.data || []);
     } catch (error) {
       console.error("Error fetching low stock alerts:", error);
     }
   };
 
+  // --- INI ADALAH FUNGSI YANG DIPERBAIKI ---
   const fetchCategories = async () => {
     try {
       const response = await axios.get("/categories");
       console.log("Categories response:", response.data);
 
       const data = response.data;
-      // --- PERBAIKAN DI SINI ---
-      const categoryList = data.data || []; // Mengakses .data yang berisi array kategori
-      setCategories(["Semua", ...categoryList]);
+      
+      // 1. Dapatkan array object dari respons
+      const categoryObjects: Category[] = data.data || []; 
+
+      // 2. Ubah array object [ {id, name}, ... ] menjadi array string [ "name1", "name2", ... ]
+      const categoryNames = categoryObjects.map((category) => category.name);
+
+      // 3. Simpan array string ke state
+      setCategories(["Semua", ...categoryNames]);
+
     } catch (error) {
       console.error("Error fetching categories:", error);
     }
@@ -113,7 +126,7 @@ export default function Dashboard() {
     if (window.confirm(`Apakah Anda yakin ingin menghapus ${medicine.name}?`)) {
       try {
         await axios.delete(`/medicines/${medicine.id}`);
-        await fetchAllData();
+        await fetchAllData(); // Refresh data setelah delete
       } catch (error) {
         console.error("Error deleting medicine:", error);
       }
@@ -135,14 +148,18 @@ export default function Dashboard() {
     // TODO: Export ke CSV/Excel
   };
 
-  // Logika filter ini sudah benar, akan bekerja setelah state 'medicines' terisi
+  // Logika filter ini sudah benar
   const filteredMedicines = Array.isArray(medicines)
     ? medicines.filter((med) => {
         const matchesSearch =
           med.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
           med.code.toLowerCase().includes(searchTerm.toLowerCase());
+        
+        // Asumsi: med.category adalah string nama kategori, bukan object
+        // Jika med.category adalah object, ini juga perlu diubah menjadi med.category.name
         const matchesCategory =
           selectedCategory === "Semua" || med.category === selectedCategory;
+          
         return matchesSearch && matchesCategory;
       })
     : [];

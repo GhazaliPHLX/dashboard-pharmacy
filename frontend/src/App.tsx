@@ -1,6 +1,11 @@
-import Dashboard from './pages/Dashboard';
+import { BrowserRouter } from 'react-router-dom';
+import AppRoutes from './routes/AppRoutes';
 import './App.css';
 
 export default function App() {
-  return <Dashboard />;
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  );
 }

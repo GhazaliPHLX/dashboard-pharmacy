@@ -1,7 +1,7 @@
 export interface CreateMedicineDTO {
   code: string;
   name: string;
-  category: string;
+  categoryId: string;  // CHANGED: dari 'category' jadi 'categoryId'
   stock: number;
   minStock: number;
   unit: string;
@@ -14,7 +14,7 @@ export interface CreateMedicineDTO {
 export interface UpdateMedicineDTO {
   code?: string;
   name?: string;
-  category?: string;
+  categoryId?: string;  // CHANGED: dari 'category' jadi 'categoryId'
   stock?: number;
   minStock?: number;
   unit?: string;
@@ -30,4 +30,15 @@ export interface StatsResponse {
   lowStock: number;
   monthlyIn: number;
   monthlyOut: number;
+}
+
+export interface TransactionItemDTO {
+  medicineId: string;
+  quantity: number;
+}
+
+export interface CreateTransactionDTO {
+  items: TransactionItemDTO[];
+  paymentMethod?: string;
+  notes?: string;
 }
