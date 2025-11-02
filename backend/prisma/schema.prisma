@@ -7,20 +7,41 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// USER MODEL - UNTUK LOGIN
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String   // Akan di-hash dengan bcrypt
+  fullName  String   @map("full_name")
+  role      String   @default("staff") // 'admin' atau 'staff'
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  transactions Transaction[]
+  stockHistory StockHistory[]
+
+  @@map("users")
+}
+
 model Medicine {
-  id           String   @id @default(uuid())
-  code         String   @unique
+  id           String    @id @default(uuid())
+  code         String    @unique
   name         String
-  category     String
   stock        Int
-  minStock     Int      @map("min_stock")
+  minStock     Int       @map("min_stock")
   unit         String
   price        Float
-  expiryDate   DateTime @map("expiry_date")
+  expiryDate   DateTime  @map("expiry_date")
   manufacturer String
   description  String?
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  categoryId String   @map("category_id")
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  transactionItems TransactionItem[]
+  stockHistory     StockHistory[]
 
   @@map("medicines")
 }
@@ -31,16 +52,54 @@ model Category {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  medicines Medicine[]
+
   @@map("categories")
 }
 
+// STOCK HISTORY - UNTUK TRACKING
 model StockHistory {
-  id          String   @id @default(uuid())
-  medicineId  String   @map("medicine_id")
-  type        String   // 'IN' or 'OUT'
-  quantity    Int
-  notes       String?
-  createdAt   DateTime @default(now()) @map("created_at")
+  id         String   @id @default(uuid())
+  medicineId String   @map("medicine_id")
+  type       String   // 'IN' (stok masuk) atau 'OUT' (stok keluar)
+  quantity   Int
+  notes      String?
+  userId     String?  @map("user_id") // Siapa yang input
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  medicine Medicine @relation(fields: [medicineId], references: [id])
+  user     User?    @relation(fields: [userId], references: [id])
 
   @@map("stock_history")
+}
+
+// TRANSACTION - UNTUK PENJUALAN OBAT
+model Transaction {
+  id              String    @id @default(uuid())
+  transactionCode String    @unique @map("transaction_code")
+  totalAmount     Float     @map("total_amount")
+  paymentMethod   String?   @map("payment_method")
+  notes           String?
+  userId          String    @map("user_id")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  items TransactionItem[]
+  user  User            @relation(fields: [userId], references: [id])
+
+  @@map("transactions")
+}
+
+model TransactionItem {
+  id            String    @id @default(uuid())
+  transactionId String    @map("transaction_id")
+  medicineId    String    @map("medicine_id")
+  quantity      Int
+  price         Float     // Harga saat transaksi
+  subtotal      Float
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  medicine    Medicine    @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+
+  @@map("transaction_items")
 }

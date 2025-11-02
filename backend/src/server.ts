@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import medicineRoutes from './routes/medicine.routes';
 import statsRoutes from './routes/stats.routes';
 import categoryRoutes from './routes/category.routes';
+import authRoutes from './routes/auth.routes';    
 import { errorHandler } from './middlewares/errorHandler';
 
 dotenv.config();
@@ -17,6 +18,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Routes
+app.use('/api/auth', authRoutes);  
 app.use('/api/medicines', medicineRoutes);
 app.use('/api/statistics', statsRoutes);
 app.use('/api/categories', categoryRoutes);

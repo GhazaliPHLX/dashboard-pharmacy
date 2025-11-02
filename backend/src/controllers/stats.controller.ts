@@ -8,7 +8,13 @@ export async function getStatistics(req: Request, res: Response) {
     const now = new Date();
     const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const [totalMedicines, totalStockResult, lowStockCount, monthlyInResult, monthlyOutResult] = await Promise.all([
+    const [
+      totalMedicines,
+      totalStockResult,
+      lowStockCount,
+      monthlyInResult,
+      monthlyOutResult
+    ] = await Promise.all([
       // Total jenis obat
       prisma.medicine.count(),
 
@@ -17,14 +23,12 @@ export async function getStatistics(req: Request, res: Response) {
         _sum: { stock: true }
       }),
 
-      // Obat stok menipis
-      prisma.medicine.count({
-        where: {
-          stock: {
-            lt: prisma.medicine.fields.minStock
-          }
-        }
-      }),
+      // Obat stok menipis (menggunakan raw query karena perbandingan field)
+      prisma.$queryRaw<Array<{ count: bigint }>>`
+        SELECT COUNT(*) as count
+        FROM medicines
+        WHERE stock < "min_stock"
+      `,
 
       // Obat masuk bulan ini
       prisma.stockHistory.aggregate({
@@ -48,7 +52,7 @@ export async function getStatistics(req: Request, res: Response) {
     const stats: StatsResponse = {
       totalMedicines,
       totalStock: totalStockResult._sum.stock || 0,
-      lowStock: lowStockCount,
+      lowStock: Number(lowStockCount[0].count) || 0,
       monthlyIn: monthlyInResult._sum.quantity || 0,
       monthlyOut: monthlyOutResult._sum.quantity || 0
     };
