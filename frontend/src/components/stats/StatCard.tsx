@@ -26,7 +26,7 @@ export default function StatCard({
         <div>
           <p className="text-sm text-gray-600 mb-1">{title}</p>
           <h3 className="text-2xl font-bold" style={{ color: 'var(--color-text-main)' }}>
-            {value.toLocaleString('id-ID')}
+            {Number(value ?? 0).toLocaleString('id-ID')}
           </h3>
           {trend && trendValue && (
             <div className="flex items-center mt-2 text-sm">

@@ -8,7 +8,7 @@ export async function getAllCategories(req: Request, res: Response) {
       orderBy: { name: 'asc' }
     });
 
-    const categoryNames = categories.map(cat => cat.name);
+    const categoryNames = categories.map((cat: { name: any; }) => cat.name);
 
     return successResponse(res, categoryNames, 'Berhasil mengambil kategori');
   } catch (error) {
