@@ -8,7 +8,7 @@ const AlertCard: React.FC<LowStockAlert> = ({ name, stock, minStock }) => (
     style={{ borderLeftColor: "var(--color-accent)" }}
   >
     <AlertCircle
-      className="w-5 h-5 mt-0.5 flex-shrink-0"
+      className="w-5 h-5 mt-0.5 shrink-0"
       style={{ color: "var(--color-accent)" }}
     />
     <div className="flex-1">

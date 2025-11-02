@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import axios from "../api/axiosInstance";
 import Header from "../components/layout/Header";
 import LoadingSpinner from "../components/layout/LoadingSpinner";
 import StatsSection from "../components/stats/StatsSection";
@@ -6,8 +7,6 @@ import AlertSection from "../components/alerts/AlertSection";
 import SearchFilter from "../components/search/SearchFilter";
 import MedicineTable from "../components/table/MedicineTable";
 import type { Medicine, Stats, LowStockAlert } from "../types/medicine.type";
-
-const API_BASE_URL = "http://localhost:3001/api";
 
 export default function Dashboard() {
   const [medicines, setMedicines] = useState<Medicine[]>([]);
@@ -46,9 +45,12 @@ export default function Dashboard() {
 
   const fetchMedicines = async () => {
     try {
-      // const response = await axios.get(`${API_BASE_URL}/medicines`);
-      // setMedicines(response.data);
-      console.log("Fetch medicines from:", `${API_BASE_URL}/medicines`);
+      const response = await axios.get("/medicines");
+      console.log("Medicines response:", response.data);
+
+      const data = response.data;
+      // --- PERBAIKAN DI SINI ---
+      setMedicines(data.data || []);
     } catch (error) {
       console.error("Error fetching medicines:", error);
     }
@@ -56,9 +58,20 @@ export default function Dashboard() {
 
   const fetchStats = async () => {
     try {
-      // const response = await axios.get(`${API_BASE_URL}/statistics`);
-      // setStats(response.data);
-      console.log("Fetch statistics from:", `${API_BASE_URL}/statistics`);
+      const response = await axios.get("/statistics");
+      console.log("Stats response:", response.data);
+
+      const data = response.data;
+      // --- PERBAIKAN DI SINI ---
+      setStats(
+        data.data || { // Mengakses .data yang berisi objek stats
+          totalMedicines: 0,
+          totalStock: 0,
+          lowStock: 0,
+          monthlyIn: 0,
+          monthlyOut: 0,
+        }
+      );
     } catch (error) {
       console.error("Error fetching stats:", error);
     }
@@ -66,12 +79,12 @@ export default function Dashboard() {
 
   const fetchLowStockAlerts = async () => {
     try {
-      // const response = await axios.get(`${API_BASE_URL}/medicines/low-stock`);
-      // setLowStockAlerts(response.data);
-      console.log(
-        "Fetch low stock alerts from:",
-        `${API_BASE_URL}/medicines/low-stock`
-      );
+      const response = await axios.get("/medicines/low-stock");
+      console.log("Low stock alerts response:", response.data);
+
+      const data = response.data;
+      // --- PERBAIKAN DI SINI ---
+      setLowStockAlerts(data.data || []); // Mengakses .data yang berisi array alerts
     } catch (error) {
       console.error("Error fetching low stock alerts:", error);
     }
@@ -79,9 +92,13 @@ export default function Dashboard() {
 
   const fetchCategories = async () => {
     try {
-      // const response = await axios.get(`${API_BASE_URL}/categories`);
-      // setCategories(['Semua', ...response.data]);
-      console.log("Fetch categories from:", `${API_BASE_URL}/categories`);
+      const response = await axios.get("/categories");
+      console.log("Categories response:", response.data);
+
+      const data = response.data;
+      // --- PERBAIKAN DI SINI ---
+      const categoryList = data.data || []; // Mengakses .data yang berisi array kategori
+      setCategories(["Semua", ...categoryList]);
     } catch (error) {
       console.error("Error fetching categories:", error);
     }
@@ -89,15 +106,14 @@ export default function Dashboard() {
 
   const handleEdit = (medicine: Medicine) => {
     console.log("Edit medicine:", medicine);
-    // TODO: Buka modal edit
+    // TODO: Modal edit
   };
 
   const handleDelete = async (medicine: Medicine) => {
     if (window.confirm(`Apakah Anda yakin ingin menghapus ${medicine.name}?`)) {
       try {
-        // await axios.delete(`${API_BASE_URL}/medicines/${medicine.id}`);
-        // await fetchAllData();
-        console.log("Delete medicine:", medicine.id);
+        await axios.delete(`/medicines/${medicine.id}`);
+        await fetchAllData();
       } catch (error) {
         console.error("Error deleting medicine:", error);
       }
@@ -106,12 +122,12 @@ export default function Dashboard() {
 
   const handleView = (medicine: Medicine) => {
     console.log("View medicine details:", medicine);
-    // TODO: Buka modal detail
+    // TODO: Modal detail
   };
 
   const handleAddMedicine = () => {
     console.log("Add new medicine");
-    // TODO: Buka modal tambah
+    // TODO: Modal tambah
   };
 
   const handleExport = () => {
@@ -119,14 +135,17 @@ export default function Dashboard() {
     // TODO: Export ke CSV/Excel
   };
 
-  const filteredMedicines = medicines.filter((med) => {
-    const matchesSearch =
-      med.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      med.code.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory =
-      selectedCategory === "Semua" || med.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  // Logika filter ini sudah benar, akan bekerja setelah state 'medicines' terisi
+  const filteredMedicines = Array.isArray(medicines)
+    ? medicines.filter((med) => {
+        const matchesSearch =
+          med.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          med.code.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesCategory =
+          selectedCategory === "Semua" || med.category === selectedCategory;
+        return matchesSearch && matchesCategory;
+      })
+    : [];
 
   return (
     <div
