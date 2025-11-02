@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Medicine {
+  id           String   @id @default(uuid())
+  code         String   @unique
+  name         String
+  category     String
+  stock        Int
+  minStock     Int      @map("min_stock")
+  unit         String
+  price        Float
+  expiryDate   DateTime @map("expiry_date")
+  manufacturer String
+  description  String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("medicines")
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("categories")
+}
+
+model StockHistory {
+  id          String   @id @default(uuid())
+  medicineId  String   @map("medicine_id")
+  type        String   // 'IN' or 'OUT'
+  quantity    Int
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("stock_history")
+}

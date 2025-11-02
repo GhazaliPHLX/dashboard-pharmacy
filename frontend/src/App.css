@@ -1,42 +1,31 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-}
+@import "tailwindcss";
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
-}
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
+@theme {
+  /* LANGKAH 1: Definisikan palet warna dasar Anda.
+    Ini adalah nama-nama dari gambar aslinya.
+  */
+  --color-pine-core: #1F6F50;
+  --color-forest-mint: #2EBB57;
+  --color-saffron-dust: #F4C430;
+  --color-citrus-peel: #FFB703;
+  --color-linen-pulp: #F4EAD5;
+  --color-night-trunk: #1B1B1B;
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
-}
+  /* LANGKAH 2: Petakan warna dasar ke nama semantik (primary, secondary, dll.)
+    Kita menggunakan var() agar lebih mudah dikelola (DRY).
+  */
 
-.card {
-  padding: 2em;
-}
+  /* Warna Aksi (Action Colors) */
+  --color-primary: var(--color-pine-core);
+  --color-secondary: var(--color-saffron-dust);
+  --color-accent: var(--color-citrus-peel);
+  --color-accent-alt: var(--color-forest-mint);
 
-.read-the-docs {
-  color: #888;
+  /* Warna Latar & Teks (Base & Text Colors) */
+  --color-base-light: var(--color-linen-pulp);   /* Untuk background light mode */
+  --color-base-dark: var(--color-night-trunk);   /* Untuk background dark mode */
+  
+  --color-text-main: var(--color-night-trunk);   /* Teks utama di atas base-light */
+  --color-text-invert: var(--color-linen-pulp);  /* Teks utama di atas base-dark */
 }
